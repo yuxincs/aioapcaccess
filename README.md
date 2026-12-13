@@ -65,6 +65,17 @@ In addition to `request_status`, we offer the following functions for advanced u
   (e.g., "Seconds", "Volts"). If no valid units are found in the value strings, `unit`
   will be `None`.
 
+Pass `include_derived=True` to `request_status` or `parse_raw_status` to append
+`DERIVED_POWER`, an estimate of UPS output power calculated as
+`LOADPCT * NOMPOWER / 100`. Its value is a string in Watts with one decimal place
+(e.g., `"112.5 Watts"`). The key is omitted if either input is missing or
+nonnumeric (such as `"N/A"`).
+Derived fields are disabled by default, preserving the original output.
+
+```python
+result = await aioapcaccess.request_status(include_derived=True)
+```
+
 ## Development
 
 We use [prek](https://github.com/astral-sh/prek) for running the linting and security

@@ -10,12 +10,38 @@ from aioapcaccess import parse_raw_status, request_raw_status, request_status, s
 from . import PARSED_DICT, SAMPLE_STATUS
 
 
-async def test_request_status():
-    """Test top-level API request_status."""
+@pytest.mark.parametrize(
+    "raw_status,options,expected",
+    [
+        pytest.param(SAMPLE_STATUS, {}, PARSED_DICT, id="omits-derived-power-by-default"),
+        pytest.param(
+            SAMPLE_STATUS,
+            {"include_derived": False},
+            PARSED_DICT,
+            id="omits-derived-power-when-disabled",
+        ),
+        pytest.param(
+            SAMPLE_STATUS,
+            {"include_derived": True},
+            PARSED_DICT | {"DERIVED_POWER": "83.7 Watts"},
+            id="includes-derived-power-when-enabled",
+        ),
+        pytest.param(
+            SAMPLE_STATUS.replace(b"\x15NOMPOWER : 900 Watts\n\x00", b""),
+            {"include_derived": True},
+            {key: value for key, value in PARSED_DICT.items() if key != "NOMPOWER"},
+            id="omits-derived-power-when-nominal-power-is-missing",
+        ),
+    ],
+)
+async def test_request_status(
+    raw_status: bytes, options: dict[str, bool], expected: dict[str, str]
+):
+    """Include derived fields only when requested and their inputs are available."""
     with patch(
-        "aioapcaccess.request_raw_status", return_value=SAMPLE_STATUS
+        "aioapcaccess.request_raw_status", return_value=raw_status
     ) as mock_request_raw_status:
-        assert await request_status("testhost", 4242) == PARSED_DICT
+        assert await request_status("testhost", 4242, **options) == expected
         mock_request_raw_status.assert_called_once_with("testhost", 4242)
 
 

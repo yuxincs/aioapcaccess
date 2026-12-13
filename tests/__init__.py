@@ -52,6 +52,7 @@ SAMPLE_STATUS = (
     b"\x14BATTDATE : 13/11/15\n\x00"
     b"\x15NOMOUTV  : 230 Volts\n\x00"
     b"\x16NOMBATTV : 24.0 Volts\n\x00"
+    b"\x15NOMPOWER : 900 Watts\n\x00"
     b"\rEXTBATTS : 0\n\x00"
     b"\x13FIRMWARE : 70.11.I\n\x00"
     b"'END APC  : 2016-02-09 21:13:26 +0000  \n\x00"
@@ -108,6 +109,7 @@ PARSED_DICT = {
     "BATTDATE": "13/11/15",
     "NOMOUTV": "230 Volts",
     "NOMBATTV": "24.0 Volts",
+    "NOMPOWER": "900 Watts",
     "EXTBATTS": "0",
     "FIRMWARE": "70.11.I",
     "END APC": "2016-02-09 21:13:26 +0000",
