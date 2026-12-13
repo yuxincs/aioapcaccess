@@ -28,21 +28,25 @@ UNITS = {
 }
 
 
-async def request_status(host: str = "localhost", port: int = 3551) -> dict[str, str]:
+async def request_status(
+    host: str = "localhost", port: int = 3551, *, include_derived: bool = False
+) -> dict[str, str]:
     """Connect to the APCUPSd NIS and request its status and return the parsed dict.
 
     :param host: the host which apcupsd is listening on.
     :param port: the port which apcupsd is listening on.
+    :param include_derived: include calculated fields when their inputs are valid.
     :return: an ordered dict, where key is the field (e.g., "NOMINV") and value is the
     value. For example, {"NOMINV": "12.0 Volts", ..., "SERIALNO": "XXXXXXX"}
     """
-    return parse_raw_status(await request_raw_status(host, port))
+    return parse_raw_status(await request_raw_status(host, port), include_derived=include_derived)
 
 
-def parse_raw_status(raw_status: bytes) -> dict[str, str]:
+def parse_raw_status(raw_status: bytes, *, include_derived: bool = False) -> dict[str, str]:
     """Parse the raw status and return an ordered dict.
 
     :param raw_status: raw status string retrieved from apcupsd.
+    :param include_derived: include calculated fields when their inputs are valid.
     :return: an ordered dict, where key is the field (e.g., "NOMINV") and value is the
     value. For example, {"NOMINV": "12.0 Volts", ..., "SERIALNO": "XXXXXXX"}
     """
@@ -76,7 +80,21 @@ def parse_raw_status(raw_status: bytes) -> dict[str, str]:
         name, value = name.strip(), value.strip()
         result[name] = value
 
+    if include_derived:
+        result.update(_derived_fields(result))
+
     return result
+
+
+def _derived_fields(status: dict[str, str]) -> dict[str, str]:
+    """Return fields calculated from the reported UPS status."""
+    try:
+        load_pct = float(split_unit(status["LOADPCT"])[0])
+        nominal_watts = float(split_unit(status["NOMPOWER"])[0])
+    except (KeyError, ValueError):
+        return {}
+
+    return {"DERIVED_POWER": f"{load_pct / 100 * nominal_watts:.1f} Watts"}
 
 
 async def request_raw_status(host: str = "localhost", port: int = 3551) -> bytes:

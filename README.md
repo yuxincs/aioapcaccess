@@ -65,6 +65,11 @@ In addition to `request_status`, we offer the following functions for advanced u
   (e.g., "Seconds", "Volts"). If no valid units are found in the value strings, `unit`
   will be `None`.
 
+By default, `request_status` and `parse_raw_status` return only fields reported by
+apcupsd. Pass `include_derived=True` to add fields calculated from available data.
+For example, `DERIVED_POWER` estimates UPS output power in watts as
+`LOADPCT * NOMPOWER / 100`.
+
 ## Development
 
 We use [prek](https://github.com/astral-sh/prek) for running the linting and security
