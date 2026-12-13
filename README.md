@@ -65,16 +65,10 @@ In addition to `request_status`, we offer the following functions for advanced u
   (e.g., "Seconds", "Volts"). If no valid units are found in the value strings, `unit`
   will be `None`.
 
-Pass `include_derived=True` to `request_status` or `parse_raw_status` to append
-`DERIVED_POWER`, an estimate of UPS output power calculated as
-`LOADPCT * NOMPOWER / 100`. Its value is a string in Watts with one decimal place
-(e.g., `"112.5 Watts"`). The key is omitted if either input is missing or
-nonnumeric (such as `"N/A"`).
-Derived fields are disabled by default, preserving the original output.
-
-```python
-result = await aioapcaccess.request_status(include_derived=True)
-```
+By default, `request_status` and `parse_raw_status` return only fields reported by
+apcupsd. Pass `include_derived=True` to add fields calculated from available data.
+For example, `DERIVED_POWER` estimates UPS output power in watts as
+`LOADPCT * NOMPOWER / 100`.
 
 ## Development
 
