@@ -81,9 +81,12 @@ def test_parse_error():
         ("18.0 Percent Load Capacity", "18.0", "Percent Load Capacity"),
         ("32.0 C Internal", "32.0", "C Internal"),
         ("7 days", "7", "days"),
+        ("APC", "APC", None),
+        ("1234C", "1234C", None),
+        ("12.0Volts", "12.0Volts", None),
     ],
 )
-def test_split_unit(raw_value: str, value: str, unit: str):
+def test_split_unit(raw_value: str, value: str, unit: str | None):
     v, u = split_unit(raw_value)
     assert v == value
     assert u == unit
