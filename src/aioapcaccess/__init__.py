@@ -126,8 +126,7 @@ def split_unit(value: str) -> tuple[str, str | None]:
     :return: a tuple consisting of the value and the unit (None if not found).
     """
     for unit in UNITS:
-        if not value.endswith(unit):
-            continue
-        return value[: -len(unit)].strip(), unit
+        if value.endswith(f" {unit}"):
+            return value[: -len(unit)].strip(), unit
 
     return value, None
